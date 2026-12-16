@@ -2,7 +2,7 @@
 
 The reference values (about 1,520 significant genes, Spearman rho 0.974) come from earlier runs of this pipeline.
 The count moves by a few genes between machines because roughly 200 genes sit within 0.01 of the FDR cutoff
-(see n_padj_near_fdr in results/summary.json), so the tests allow 5% either way.
+(`make all` reports this as n_padj_near_fdr), so the tests allow 5% either way.
 """
 from __future__ import annotations
 

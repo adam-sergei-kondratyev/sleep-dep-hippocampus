@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
-from src.common import FDR, MEMORY_GENES, MEMORY_GENES_CSV, RESULTS_DIR, SUMMARY_CSV, SUMMARY_JSON
+from src.common import FDR, MEMORY_GENES, MEMORY_GENES_CSV, RESULTS_DIR, SUMMARY_JSON
 from src.load import load_de_results, load_edger, load_microarray
 
 Z_95 = 1.959963984540054
@@ -134,7 +134,6 @@ def main() -> None:
     summary.update(microarray_summary(load_microarray()))
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     SUMMARY_JSON.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
-    pd.Series(summary, name="value").rename_axis("metric").to_csv(SUMMARY_CSV)
     mem.to_csv(MEMORY_GENES_CSV)
     print(json.dumps(summary, indent=2))
 

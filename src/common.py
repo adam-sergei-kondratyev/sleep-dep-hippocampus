@@ -16,9 +16,7 @@ MANIFEST_FILE: Path = RAW_DIR / "manifest.json"
 
 DE_RESULTS_FILE: Path = RESULTS_DIR / "pydeseq2_results.csv"
 SUMMARY_JSON: Path = RESULTS_DIR / "summary.json"
-SUMMARY_CSV: Path = RESULTS_DIR / "comparison_summary.csv"
 MEMORY_GENES_CSV: Path = RESULTS_DIR / "memory_genes.csv"
-LIBRARY_SIZES_CSV: Path = RESULTS_DIR / "library_sizes.csv"
 
 FDR: float = 0.1
 MEMORY_GENES: tuple[str, ...] = (

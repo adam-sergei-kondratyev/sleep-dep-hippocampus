@@ -1,4 +1,4 @@
-"""Library-size table and the four figures.
+"""The four figures.
 
 Usage: python -m src.plots
 """
@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
 
-from src.common import FDR, FIGURES_DIR, LIBRARY_SIZES_CSV, MEMORY_GENES_CSV, SUMMARY_JSON
+from src.common import FDR, FIGURES_DIR, MEMORY_GENES_CSV, SUMMARY_JSON
 from src.compare import join_results
 from src.load import load_counts, load_de_results, load_edger, load_meta
 
@@ -106,7 +106,6 @@ def main() -> None:
     summary = json.loads(SUMMARY_JSON.read_text())
     edger = load_edger()
     counts = load_counts(universe=edger.index)
-    counts.sum(axis=1).rename("library_size").to_csv(LIBRARY_SIZES_CSV)
     plot_pca(counts, load_meta(counts.index))
     plot_overlap(summary)
     plot_logfc_scatter(join_results(load_de_results(), edger), summary)

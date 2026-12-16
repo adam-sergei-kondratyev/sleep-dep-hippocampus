@@ -24,10 +24,10 @@ $(RAW): src/download.py src/common.py
 $(DE): $(RAW) src/de.py $(COMMON)
 > $(PY) -m src.de
 
-$(SUMMARY) results/memory_genes.csv results/comparison_summary.csv &: $(DE) src/compare.py $(COMMON)
+$(SUMMARY) results/memory_genes.csv &: $(DE) src/compare.py $(COMMON)
 > $(PY) -m src.compare
 
-$(FIGS) results/library_sizes.csv &: $(SUMMARY) src/plots.py src/compare.py $(COMMON)
+$(FIGS) &: $(SUMMARY) src/plots.py src/compare.py $(COMMON)
 > $(PY) -m src.plots
 
 README.md: README.template.md $(SUMMARY) src/render_readme.py
