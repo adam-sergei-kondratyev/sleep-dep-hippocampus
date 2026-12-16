@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.compare import comparison_summary, join_results, memory_gene_table
+from src.compare import comparison_summary, join_results, memory_gene_table, microarray_summary
 from src.render_readme import render
 
 
@@ -41,6 +41,9 @@ def test_nan_padj_is_not_significant_and_counted(toy: pd.DataFrame) -> None:
     assert s["n_edger_only_padj_nan"] == 1
     assert s["n_edger_only_tested"] == 1
     assert s["n_padj_nan"] == 2
+    assert s["n_padj_nan_filtered"] == 1
+    assert s["n_pvalue_nan"] == 1
+    assert s["n_padj_near_fdr"] == 0
     assert s["recovery_pct"] == 50.0
     assert s["direction_agreement_pct"] == 100.0
 
@@ -74,3 +77,21 @@ def test_render_formats_and_rejects_unknown_keys() -> None:
     assert render("{{n}} genes, rho {{ r }}", {"n": 22582, "r": 0.974}) == "22,582 genes, rho 0.974"
     with pytest.raises(KeyError, match="missing"):
         render("{{missing}}", {})
+
+
+def test_microarray_summary_splits_multi_gene_probes() -> None:
+    m = pd.DataFrame(
+        {
+            "adj.P.Val": [0.001, 0.05, 0.5, 0.01],
+            "P.Value": [1e-6, 1e-3, 0.2, 1e-4],
+            "logFC": [-1.0, -0.4, 0.1, 0.3],
+            "Gene.symbol": ["Other///Homer1", "Homer1", "Homer1", np.nan],
+        },
+        index=pd.Index(["p1", "p2", "p3", "p4"], name="ID"),
+    )
+    s = microarray_summary(m)
+    assert s["microarray_top_probe"] == "p1"
+    assert s["microarray_top_probe_symbol"] == "Other///Homer1"
+    assert s["microarray_homer1_probes"] == 3
+    assert s["microarray_homer1_only_probes_sig"] == 1
+    assert s["microarray_homer1_only_probes_sig_down"] == 1

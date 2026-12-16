@@ -1,4 +1,4 @@
-"""PyDESeq2 on the authors' tested gene universe (design doc 5.3).
+"""PyDESeq2 on the authors' tested gene universe.
 
 Usage: python -m src.de
 """

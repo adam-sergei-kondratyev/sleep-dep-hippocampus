@@ -1,4 +1,4 @@
-"""QC table and the four required figures (design doc 5.2, 5.4, 5.5).
+"""Library-size table and the four figures.
 
 Usage: python -m src.plots
 """

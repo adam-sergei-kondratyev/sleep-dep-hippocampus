@@ -1,4 +1,5 @@
-"""Compare PyDESeq2 with the published edgeR results and tabulate the memory genes (design doc 5.4, 5.5).
+"""Compare PyDESeq2 with the published edgeR results and tabulate the memory genes and the
+microarray probes behind the README's Homer1 note.
 
 Usage: python -m src.compare
 """
@@ -14,7 +15,7 @@ import pandas as pd
 from scipy.stats import spearmanr
 
 from src.common import FDR, MEMORY_GENES, MEMORY_GENES_CSV, RESULTS_DIR, SUMMARY_CSV, SUMMARY_JSON
-from src.load import load_de_results, load_edger
+from src.load import load_de_results, load_edger, load_microarray
 
 Z_95 = 1.959963984540054
 
@@ -35,6 +36,8 @@ def comparison_summary(j: pd.DataFrame) -> dict[str, Any]:
     py_sig = j["padj"].lt(FDR).to_numpy()
     ed_sig = j["FDR"].lt(FDR).to_numpy()
     padj_nan = j["padj"].isna().to_numpy()
+    pvalue_nan = j["pvalue"].isna().to_numpy()
+    near_fdr = j["padj"].sub(FDR).abs().le(0.01).to_numpy()
     lfc_py = j["log2FoldChange"].to_numpy()
     lfc_ed = j["logFC"].to_numpy()
 
@@ -56,6 +59,9 @@ def comparison_summary(j: pd.DataFrame) -> dict[str, Any]:
         "n_sig_edger_down": int((ed_sig & (lfc_ed < 0)).sum()),
         "n_sig_pydeseq2": int(py_sig.sum()),
         "n_padj_nan": int(padj_nan.sum()),
+        "n_padj_nan_filtered": int((padj_nan & ~pvalue_nan).sum()),
+        "n_pvalue_nan": int(pvalue_nan.sum()),
+        "n_padj_near_fdr": int(near_fdr.sum()),
         "n_shared": n_shared,
         "n_pydeseq2_only": int((py_sig & ~ed_sig).sum()),
         "n_edger_only": n_edger_only,
@@ -72,6 +78,28 @@ def comparison_summary(j: pd.DataFrame) -> dict[str, Any]:
         "pandas": version("pandas"),
         "numpy": version("numpy"),
         "scipy": version("scipy"),
+    }
+
+
+def microarray_summary(m: pd.DataFrame, gene: str = "Homer1") -> dict[str, Any]:
+    """Most significant microarray probe, and how the probes annotated to `gene` behaved.
+
+    GEO2R joins multi-gene annotations with "///", so a probe counts for `gene` if any part matches.
+    """
+    top = m["P.Value"].idxmin()
+    parts = m["Gene.symbol"].fillna("").str.split("///")
+    for_gene = parts.apply(lambda names: gene in names)
+    only_gene = m["Gene.symbol"].eq(gene)
+    sig = m["adj.P.Val"].lt(FDR)
+    key = gene.lower()
+    return {
+        "microarray_top_probe": str(top),
+        "microarray_top_probe_symbol": str(m.at[top, "Gene.symbol"]),
+        "microarray_top_probe_logfc": round(float(m.at[top, "logFC"]), 3),
+        "microarray_top_probe_adj_p": float(f"{m.at[top, 'adj.P.Val']:.2g}"),
+        f"microarray_{key}_probes": int(for_gene.sum()),
+        f"microarray_{key}_only_probes_sig": int((only_gene & sig).sum()),
+        f"microarray_{key}_only_probes_sig_down": int((only_gene & sig & m["logFC"].lt(0)).sum()),
     }
 
 
@@ -103,6 +131,7 @@ def main() -> None:
     for gene in ("Homer1", "Arc", "Cirbp"):
         summary[f"{gene.lower()}_lfc"] = round(float(mem.at[gene, "log2FoldChange"]), 3)
         summary[f"{gene.lower()}_padj"] = float(f"{mem.at[gene, 'padj']:.2g}")
+    summary.update(microarray_summary(load_microarray()))
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     SUMMARY_JSON.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     pd.Series(summary, name="value").rename_axis("metric").to_csv(SUMMARY_CSV)

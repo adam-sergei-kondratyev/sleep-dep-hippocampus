@@ -11,6 +11,7 @@ FIGURES_DIR: Path = ROOT / "figures"
 COUNTS_FILE: Path = RAW_DIR / "counts_all.csv"
 SAMPLE_INFO_FILE: Path = RAW_DIR / "sample_info.csv"
 EDGER_FILE: Path = RAW_DIR / "edger_diffexp_results.csv"
+MICROARRAY_FILE: Path = RAW_DIR / "pmid_22930738_geo2r_results.txt"
 MANIFEST_FILE: Path = RAW_DIR / "manifest.json"
 
 DE_RESULTS_FILE: Path = RESULTS_DIR / "pydeseq2_results.csv"
